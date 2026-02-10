@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de OS - CR IMPORTS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/imask"></script>
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .no-print { padding: 20px; }
+        .card { border: none; box-shadow: 0 0 15px rgba(0,0,0,0.1); border-radius: 12px; }
+        .section-header { border-bottom: 2px solid #0026ff; margin-bottom: 20px; padding-bottom: 5px; color: #0026ff; font-weight: bold; }
+        .head{
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 20px;
+        }
+        .head img{
+          width: 80px;
+        }
+        
+        /* Estilos de Impressão */
+        #print-area { display: none; width: 210mm; padding: 10mm; margin: auto; background: white; color: #000; }
+        .table-print { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .table-print th, .table-print td { border: 1px solid #000; padding: 6px; font-size: 12px; }
+        .table-print th { background-color: #eee !important; -webkit-print-color-adjust: exact; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            #print-area { display: block !important; }
+            body { background: white; }
+            @page { size: A4; margin: 0; }
+        }
+
+        .remove-btn { color: #dc3545; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container no-print">
+    <div class="card p-4 mx-auto" style="max-width: 900px;">
+      <div class="d-flex head">
+        <img src="https://raw.githubusercontent.com/sbezerrarafa/quiz-microbiologia/refs/heads/main/logo-cr.png" alt="logo" >
+        <h3 class="text-center">Gerador de Ordem de Serviço</h3>
+      </div>
+        
+        <div class="section-header">DADOS DO CLIENTE</div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">Nome Completo</label>
+                <input type="text" id="inNome" class="form-control" placeholder="Ex: Kauanny Baracho">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">CPF</label>
+                <input type="text" id="inCPF" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Telefone</label>
+                <input type="text" id="inTel" class="form-control">
+            </div>
+        </div>
+
+        <div class="section-header">APARELHO</div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label">Modelo</label>
+                <input type="text" id="inModelo" class="form-control" placeholder="iPhone 13">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">IMEI</label>
+                <input type="text" id="inIMEI" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Senha</label>
+                <input type="text" id="inSenha" class="form-control">
+            </div>
+            <div class="col-12">
+                <label class="form-label">Defeito Relatado</label>
+                <textarea id="inDefeito" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+
+        <div class="section-header d-flex justify-content-between">
+            PRODUTOS / SERVIÇOS
+            <button class="btn btn-sm btn-outline-primary" onclick="addRow('product-list')">+ Adicionar Item</button>
+        </div>
+        <div id="product-list" class="mb-4">
+            <div class="row g-2 mb-2 product-row">
+                <div class="col-md-6"><input type="text" class="form-control p-desc" placeholder="Descrição da peça/serviço"></div>
+                <div class="col-md-3"><input type="text" class="form-control p-gar" placeholder="Garantia (ex: 90 dias)"></div>
+                <div class="col-md-2"><input type="text" class="form-control p-val money" placeholder="Valor R$"></div>
+                <div class="col-md-1 d-flex align-items-center justify-content-center"><span class="remove-btn" onclick="this.parentElement.parentElement.remove()">X</span></div>
+            </div>
+        </div>
+
+        <div class="section-header d-flex justify-content-between">
+            FORMA DE PAGAMENTO
+            <button class="btn btn-sm btn-outline-primary" onclick="addRow('payment-list')">+ Adicionar Pagamento</button>
+        </div>
+        <div id="payment-list" class="mb-4">
+            <div class="row g-2 mb-2 payment-row">
+                <div class="col-md-8">
+                    <select class="form-select pay-method">
+                        <option>PIX</option>
+                        <option>Cartão de Crédito</option>
+                        <option>Cartão de Débito</option>
+                        <option>Dinheiro</option>
+                    </select>
+                </div>
+                <div class="col-md-3"><input type="text" class="form-control pay-val money" placeholder="Valor R$"></div>
+                <div class="col-md-1 d-flex align-items-center justify-content-center"><span class="remove-btn" onclick="this.parentElement.parentElement.remove()">X</span></div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary w-100 py-3 fw-bold" onclick="imprimir()">IMPRIMIR ORDEM DE SERVIÇO</button>
+    </div>
+</div>
+
+<div id="print-area">
+    <table width="100%" style="border-bottom: 2px solid #0026ff; margin-bottom: 20px;">
+        <tr>
+            <td>
+                <img src="https://raw.githubusercontent.com/sbezerrarafa/quiz-microbiologia/refs/heads/main/logo-cr.png" alt="logo" style="width: 70px;">
+                <div style="font-size: 11px;">
+                    RUA ORLANDO ALVES DE SOUZA - 63 - JARDIM MARANGUAPE<br>
+                    <strong>(81) 99199-3774</strong>
+                </div>
+            </td>
+            <td align="right" valign="top">
+                <h4 style="margin:0">ORDEM DE SERVIÇO</h4>
+                <div id="outData" style="font-size: 12px;">Data: --/--/----</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="table-print">
+        <tr><th colspan="3">DESTINATÁRIO</th></tr>
+        <tr>
+            <td width="50%"><strong>Nome:</strong> <span id="outNome"></span></td>
+            <td width="25%"><strong>CPF:</strong> <span id="outCPF"></span></td>
+            <td width="25%"><strong>Tel:</strong> <span id="outTel"></span></td>
+        </tr>
+    </table>
+
+    <table class="table-print">
+        <tr><th colspan="3">DADOS DO APARELHO</th></tr>
+        <tr>
+            <td width="33%"><strong>Modelo:</strong> <span id="outModelo"></span></td>
+            <td width="33%"><strong>IMEI:</strong> <span id="outIMEI"></span></td>
+            <td width="34%"><strong>Senha:</strong> <span id="outSenha"></span></td>
+        </tr>
+        <tr><td colspan="3"><strong>Defeito:</strong> <span id="outDefeito"></span></td></tr>
+    </table>
+
+    <table class="table-print" id="outProductTable">
+        <thead>
+            <tr>
+                <th>Descrição do Produto / Serviço</th>
+                <th>Garantia</th>
+                <th width="120px">Valor</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <table class="table-print" id="outPaymentTable" style="margin-top: 20px; width: 50%; float: right;">
+        <thead>
+            <tr>
+                <th>Forma de Pagamento</th>
+                <th width="120px">Valor Pago</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr>
+                <td align="right"><strong>TOTAL:</strong></td>
+                <td><strong id="outTotal">R$ 0,00</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div style="clear: both; padding-top: 20px;"></div>
+
+    <div style="font-size: 10px; border: 1px solid #000; padding: 8px; margin-top: 10px;">
+        <strong>CONDIÇÕES DE GARANTIA:</strong><br>
+        A garantia é cancelada automaticamente em casos de quedas, esmagamentos, sobrecarga elétrica, umidade ou líquidos[cite: 18, 19].
+        Não cobrimos danos causados por mau uso, telas riscadas, manchadas ou com cabo flex rompido[cite: 21].
+        Abertura por terceiros invalida este documento[cite: 21]. Funcionamento de sistemas e saúde de bateria não fazem parte desta garantia[cite: 23].
+    </div>
+
+    <div style="margin-top: 60px; display: flex; justify-content: space-between;">
+        <div style="border-top: 1px solid #000; width: 45%; text-align: center; font-size: 12px;">Assinatura do Cliente</div>
+        <div style="border-top: 1px solid #000; width: 45%; text-align: center; font-size: 12px;">CR IMPORTS</div>
+    </div>
+</div>
+
+<script>
+    // Configuração de Máscaras
+    function applyMasks() {
+        document.querySelectorAll('.money').forEach(el => {
+            IMask(el, { mask: 'R$ num', blocks: { num: { mask: Number, thousandsSeparator: '.', padFractionalZeros: true, normalizeZeros: true } } });
+        });
+        IMask(document.getElementById('inCPF'), { mask: '000.000.000-00' });
+        IMask(document.getElementById('inTel'), { mask: '(00) 00000-0000' });
+    }
+
+    function addRow(containerId) {
+        const container = document.getElementById(containerId);
+        const div = document.createElement('div');
+        div.className = 'row g-2 mb-2 ' + (containerId === 'product-list' ? 'product-row' : 'payment-row');
+        
+        if(containerId === 'product-list') {
+            div.innerHTML = `
+                <div class="col-md-6"><input type="text" class="form-control p-desc" placeholder="Descrição"></div>
+                <div class="col-md-3"><input type="text" class="form-control p-gar" placeholder="Garantia"></div>
+                <div class="col-md-2"><input type="text" class="form-control p-val money" placeholder="Valor"></div>
+                <div class="col-md-1 d-flex align-items-center justify-content-center"><span class="remove-btn" onclick="this.parentElement.parentElement.remove()">X</span></div>`;
+        } else {
+            div.innerHTML = `
+                <div class="col-md-8"><select class="form-select pay-method"><option>PIX</option><option>Cartão de Crédito</option><option>Cartão de Débito</option><option>Dinheiro</option></select></div>
+                <div class="col-md-3"><input type="text" class="form-control pay-val money" placeholder="Valor"></div>
+                <div class="col-md-1 d-flex align-items-center justify-content-center"><span class="remove-btn" onclick="this.parentElement.parentElement.remove()">X</span></div>`;
+        }
+        container.appendChild(div);
+        applyMasks();
+    }
+
+    function imprimir() {
+        // Dados Básicos
+        document.getElementById('outNome').innerText = document.getElementById('inNome').value;
+        document.getElementById('outCPF').innerText = document.getElementById('inCPF').value;
+        document.getElementById('outTel').innerText = document.getElementById('inTel').value;
+        document.getElementById('outModelo').innerText = document.getElementById('inModelo').value;
+        document.getElementById('outIMEI').innerText = document.getElementById('inIMEI').value;
+        document.getElementById('outSenha').innerText = document.getElementById('inSenha').value;
+        document.getElementById('outDefeito').innerText = document.getElementById('inDefeito').value;
+        document.getElementById('outData').innerText = "Data: " + new Date().toLocaleDateString('pt-BR');
+
+        // Produtos
+        const pBody = document.querySelector('#outProductTable tbody');
+        pBody.innerHTML = '';
+        let total = 0;
+        document.querySelectorAll('.product-row').forEach(row => {
+            const desc = row.querySelector('.p-desc').value;
+            const gar = row.querySelector('.p-gar').value;
+            const val = row.querySelector('.p-val').value;
+            if(desc) {
+                pBody.innerHTML += `<tr><td>${desc}</td><td>${gar}</td><td>${val}</td></tr>`;
+            }
+        });
+
+        // Pagamentos
+        const payBody = document.querySelector('#outPaymentTable tbody');
+        payBody.innerHTML = '';
+        let somaPagos = 0;
+        document.querySelectorAll('.payment-row').forEach(row => {
+            const method = row.querySelector('.pay-method').value;
+            const val = row.querySelector('.pay-val').value;
+            if(val) {
+                payBody.innerHTML += `<tr><td>${method}</td><td>${val}</td></tr>`;
+                // Converter string R$ para número para o total
+                const num = parseFloat(val.replace('R$ ', '').replace(/\./g, '').replace(',', '.'));
+                somaPagos += isNaN(num) ? 0 : num;
+            }
+        });
+        
+        document.getElementById('outTotal').innerText = somaPagos.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        window.print();
+    }
+
+    // Inicialização
+    applyMasks();
+</script>
+
+</body>
+</html>
